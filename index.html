@@ -69,8 +69,11 @@ td:last-child,th:last-child{padding-right:0}
 footer{padding:72px 0 0}
 .end{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--mid);margin:0 0 18px}
 .last{font-family:var(--haas);font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:1;font-size:clamp(22px,3.6vw,38px);max-width:22ch;margin:0 0 72px;color:var(--bold)}
-.ticker{border-top:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:13px 0}
-.ticker div{display:inline-flex;gap:40px;animation:sc 36s linear infinite;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.ticker{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(20,20,20,.94);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-top:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:11px 0}
+body{padding-bottom:42px}
+#s07 ol li{font-size:14.5px;line-height:1.55;color:var(--ink)}
+#s07 p strong{font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mid)}
+.ticker div{display:inline-flex;gap:40px;animation:sc 40s linear infinite;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mid)}
 @keyframes sc{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.ticker div,h1 .cur{animation:none}}
 @media (max-width:720px){
@@ -85,32 +88,35 @@ footer{padding:72px 0 0}
  td:first-child::before{display:none}
  ol{padding-left:36px}
 }
-@media print{body{background:#fff;color:#000}.bar,.ticker{display:none}*{color:#000!important;border-color:#bbb!important}.chip.hi{background:#000;color:#fff!important}}
+@media print{body{background:#fff;color:#000;padding-bottom:0}.bar,.ticker{display:none}*{color:#000!important;border-color:#bbb!important}.chip.hi{background:#000;color:#fff!important}}
 </style>
 </head>
 <body>
-<div class="bar"><div class="wrap"><span class="tag">PQC-ADV / 001</span><span class="tag">REV 04 / 2026-12-03</span></div></div>
+<div class="bar"><div class="wrap"><span class="tag">PQC-ADV / 001</span><span class="tag">REV 05 / 2026-12-16</span></div></div>
 <header class="wrap"><div class="hero">
 <span class="cross a">+</span><span class="cross b">+</span>
 <p class="kicker">public advisory / cryptography / ai-driven discoveries</p>
 <h1>Post-<br>Quantum<br>Advisory<span class="cur">_</span></h1>
 <p class="sub">AI-driven cryptographic discoveries / status, actions, considerations</p>
 <div class="data">
-<div class="row"><span class="k">as_of</span><span class="v">3 December 2026, 09:25 PT</span></div>
+<div class="row"><span class="k">as_of</span><span class="v">16 December 2026, 17:00 PT</span></div>
+<div class="row"><span class="k">first_pub</span><span class="v">3 December 2026, 09:25 PT</span></div>
 <div class="row"><span class="k">author</span><span class="v">Salomon Cordova</span></div>
-<div class="row"><span class="k">status</span><span class="v">No paper, code or demonstration published</span></div>
+<div class="row"><span class="k">status</span><span class="v">Weakness confirmed by the labs. Affected algorithms not officially named. No paper, code or demonstration published.</span></div>
 <div class="row"><span class="k">scope</span><span class="v">Public summary of US government, industry and expert statements</span></div>
-<div class="row"><span class="k">revision</span><span class="v">04 / supersedes all earlier versions</span></div>
+<div class="row"><span class="k">revision</span><span class="v">05 / supersedes all earlier versions</span></div>
 </div>
 </div></header>
 <main class="wrap">
 <section id="s00"><h2><span class="num">00</span><span class="ttl">READ FIRST</span></h2>
-<p><strong class="flag"><i>+</i>THE CENTRAL CLAIMS ARE INFERENCES.</strong>
-No official source has named an affected algorithm. The reading that 256-bit elliptic curves are weakened comes from one expert's interpretation of an NSA checklist. It is unconfirmed.</p>
+<p><strong class="flag"><i>+</i>CONFIRMED: A WEAKNESS EXISTS.</strong>
+Anthropic and OpenAI say their unreleased models found mathematical weaknesses in some of the cryptography that protects the internet.</p>
+<p><strong class="flag"><i>+</i>NOT CONFIRMED: WHICH ALGORITHMS.</strong>
+No lab or agency has named one. That the finding concerns elliptic curves comes from press reports citing unnamed sources, from expert inference, and from what browsers have since done.</p>
 <p><strong class="flag"><i>+</i>THIS IS A SUMMARY, NOT A SUBSTITUTE.</strong>
-The action tables paraphrase NSA and expert guidance. Before acting, read the originals listed in section 07.</p>
+The action tables paraphrase official and expert guidance. Before acting, read the originals listed in section 08.</p>
 <p><strong class="flag"><i>+</i>THIS STORY IS MOVING DAILY.</strong>
-Everything here is accurate only as of the timestamp above.</p>
+Everything here is accurate only as of the timestamp above. Section 07 lists what changed and when.</p>
 <p><strong class="flag"><i>+</i>NOT FINANCIAL ADVICE.</strong>
 Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 
@@ -126,22 +132,34 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 </thead>
 <tbody>
 <tr>
-<td>P-256, Curve25519 / X25519, Ed25519</td>
-<td>Possibly weakened or at risk</td>
-<td>Low-medium (inferred, disputed)</td>
-<td>NSA inventory list excludes all curves other than P-384 / P-521 and names EdDSA; Valsorda reads this as a signal to leave 256-bit curves; others note the exclusion dates to 2015-2016 (see 04.3)</td>
+<td>P-256 (secp256r1)</td>
+<td>Reported weakened</td>
+<td>Medium-high (reported, unconfirmed)</td>
+<td>NYT reports an elliptic-curve weakness; Chrome, Edge, Firefox, Apple and Windows set 2027 dates to stop trusting P-256 CA keys; India's CERT-In names P-256; NSA checklist excludes it</td>
+</tr>
+<tr>
+<td>Curve25519 / X25519, Ed25519</td>
+<td>Possibly affected</td>
+<td>Medium (inferred)</td>
+<td>Valsorda's reading of the NSA checklist; one briefed investor says the issue is not limited to a single curve; one NYT source says only a weaker version is affected</td>
 </tr>
 <tr>
 <td>secp256k1 (Bitcoin, Ethereum)</td>
 <td>Potentially at risk</td>
-<td>Low (inferred, disputed)</td>
-<td>256-bit curve; not named by any official source; no public evidence of a practical break</td>
+<td>Low-medium (unconfirmed)</td>
+<td>Not named by any official source; an Ethereum Foundation researcher calls it no longer unconditionally safe, labeled as his own speculation</td>
 </tr>
 <tr>
-<td>Pairing-based cryptography</td>
-<td>Flagged for replacement</td>
-<td>High (flagged); medium (reason)</td>
-<td>Named in NSA advisory; typically built on ~256-bit curves</td>
+<td>BN254 (pairing curve)</td>
+<td>Treat as insecure</td>
+<td>Medium-high (warning issued)</td>
+<td>Ethereum Foundation warning of 6 December, covering non-quantum attackers; no technical evidence given</td>
+</tr>
+<tr>
+<td>BLS12-381 and other pairing curves</td>
+<td>Watch item</td>
+<td>Low-medium</td>
+<td>Flagged in NSA advisory as a class; Ethereum's co-founder, citing unconfirmed reports, says BLS12-381 may now be within nation-state reach</td>
 </tr>
 <tr>
 <td>DSA, deprecated DH groups</td>
@@ -153,25 +171,25 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 <td>RSA-2048</td>
 <td>Legacy only</td>
 <td>Medium</td>
-<td>NSA footnote permits it for legacy support; last in Valsorda's preference order</td>
+<td>NSA footnote permits it for legacy support; press reports say it is not compromised</td>
 </tr>
 <tr>
 <td>RSA-3072 and above</td>
 <td>Interim stopgap</td>
 <td>Medium</td>
-<td>CNSA 1.0 fallback; not called out by NSA; Cloudflare is migrating off all RSA regardless</td>
+<td>CNSA 1.0 fallback; not called out by NSA; a former NSA cybersecurity director says there is no RSA break</td>
 </tr>
 <tr>
 <td>P-384, P-521</td>
 <td>Interim stopgap</td>
 <td>Medium</td>
-<td>Permitted by NSA advisory</td>
+<td>Permitted by NSA advisory; Mozilla and Let's Encrypt now prefer P-384; Cloudflare is moving signing to P-384</td>
 </tr>
 <tr>
 <td>ML-KEM, ML-DSA</td>
 <td>Recommended target</td>
-<td>Medium-high</td>
-<td>CNSA 2.0; backed by eight companies; review group finds new lattice attack far from practical</td>
+<td>High</td>
+<td>NIST reaffirmed confidence on 3 December; the labs say their findings do not affect these standards</td>
 </tr>
 <tr>
 <td>Structured lattices (long term)</td>
@@ -187,7 +205,7 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 </tr>
 </tbody>
 </table></div>
-<h3><span class="num">01.1</span>NATURE OF THE SUSPECTED ATTACK</h3>
+<h3><span class="num">01.1</span>NATURE OF THE REPORTED ATTACK</h3>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -199,22 +217,46 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 </thead>
 <tbody>
 <tr>
+<td>Exists</td>
+<td>Yes</td>
+<td>High</td>
+<td>Joint statement by Anthropic and OpenAI, 5 December</td>
+</tr>
+<tr>
 <td>Classical vs quantum</td>
-<td>Likely classical (ordinary computers)</td>
-<td>Low-medium (inferred)</td>
-<td>Disclosed by AI companies; NSA cites no quantum-computer progress</td>
+<td>Classical (ordinary computers)</td>
+<td>Medium-high (reported)</td>
+<td>NYT; briefed parties; Cloudflare's CEO</td>
 </tr>
 <tr>
 <td>Current practicality</td>
-<td>Possibly barely practical and costly</td>
-<td>Low (inferred)</td>
-<td>Reading of "immediate and widespread" in the joint statement</td>
+<td>Out of reach for ordinary attackers; within reach of nation-states</td>
+<td>Medium-high (reported)</td>
+<td>NYT, 9 Dec: Anthropic's estimate given at a private briefing</td>
+</tr>
+<tr>
+<td>Form of the attack</td>
+<td>Unknown</td>
+<td>Low</td>
+<td>The most-repeated guess is a cube-root attack; Bernstein and Lange note that the version they published in 2012 needs an infeasible setup, so the rumor only matters if AI found a way around that</td>
+</tr>
+<tr>
+<td>Cost to break one key</td>
+<td>Hundreds of millions to billions of dollars</td>
+<td>Medium (reported, unconfirmed)</td>
+<td>NYT, 9 Dec, citing people at Anthropic's briefing; earlier public guesses ranged far wider</td>
+</tr>
+<tr>
+<td>Time before it matters</td>
+<td>Unknown</td>
+<td>Low</td>
+<td>Cryptographer Nadim Kobeissi expects a practical break within a year or two; figures of 3, 6 and 12 months also circulate</td>
 </tr>
 <tr>
 <td>Relation to Anthropic lattice papers</td>
 <td>Separate matter</td>
-<td>Medium</td>
-<td>Cloudflare CEO describes his briefing as siloed from the earlier announcement</td>
+<td>High</td>
+<td>Stated by the labs</td>
 </tr>
 <tr>
 <td>Public evidence</td>
@@ -236,28 +278,33 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 </thead>
 <tbody>
 <tr>
+<td>Certificate distrust deadline</td>
+<td>Sites whose certificate chain uses a P-256 certificate authority get full-page browser warnings from 15 March 2027</td>
+<td>High</td>
+</tr>
+<tr>
 <td>Harvest now, decrypt later</td>
 <td>Traffic recorded under P-256 / X25519 key exchange could be decrypted sooner than planned</td>
 <td>High</td>
 </tr>
 <tr>
 <td>Authentication compromise</td>
-<td>Certificates, code signing and credentials on affected algorithms could be forged; secure only once no vulnerable trust anchors remain</td>
+<td>Certificates, code signing and credentials on affected algorithms could be forged</td>
 <td>High</td>
 </tr>
 <tr>
-<td>Disclosure-gated timeline</td>
-<td>The buffer may depend on techniques staying unpublished, not on attack difficulty</td>
+<td>Rediscovery</td>
+<td>Knowing a shortcut exists makes it easier for others, and other AI models, to find</td>
 <td>High</td>
 </tr>
 <tr>
 <td>Attack improvement</td>
-<td>Attacks tend to get cheaper over time</td>
+<td>Attacks tend to get cheaper; AI is good at optimizing a known result</td>
 <td>High</td>
 </tr>
 <tr>
 <td>Stopgap failure</td>
-<td>RSA / P-384 interim options could weaken within weeks or months</td>
+<td>RSA / P-384 interim options could weaken within months</td>
 <td>Medium-high</td>
 </tr>
 <tr>
@@ -271,6 +318,16 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 <td>Medium-high</td>
 </tr>
 <tr>
+<td>High-value targets first</td>
+<td>An expensive attack threatens the largest keys and wallets before ordinary users</td>
+<td>Medium-high</td>
+</tr>
+<tr>
+<td>Scams</td>
+<td>Fraud that uses the news to push fake wallets, recovery services or urgent transfers</td>
+<td>Medium</td>
+</tr>
+<tr>
 <td>Ecosystem lag</td>
 <td>Post-quantum certificates are not yet widely available on the public web</td>
 <td>Medium</td>
@@ -280,16 +337,52 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 <td>Non-upgradable systems remain exposed</td>
 <td>Medium</td>
 </tr>
-<tr>
-<td>Alert fatigue</td>
-<td>Two announcements in three days; the second risks being discounted</td>
-<td>Medium</td>
-</tr>
 </tbody>
 </table></div>
 
 </section><section id="s03"><h2><span class="num">03</span><span class="ttl">RECOMMENDED ACTIONS</span></h2>
-<h3><span class="num">03.1</span>NSA SIX-STEP CHECKLIST</h3>
+<h3><span class="num">03.1</span>BROWSER DEADLINES</h3>
+<p class="sys">new in revision 05 / the first hard dates</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>DATE</th>
+<th>WHAT HAPPENS</th>
+<th>WHO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>15 Dec 2026</td>
+<td>A 90-day certificate issued by a P-256 certificate authority from this day will still be live on 15 March and will fail in Chrome before it expires</td>
+<td>Site operators</td>
+</tr>
+<tr>
+<td>10 Dec 2026</td>
+<td>Apple stops allowing new subordinate CA certificates with P-256 keys</td>
+<td>Apple</td>
+</tr>
+<tr>
+<td>23 Feb 2027</td>
+<td>Windows stops trusting P-256 root certificates</td>
+<td>Microsoft</td>
+</tr>
+<tr>
+<td>15 Mar 2027</td>
+<td>Chrome 164 and later, Edge, Firefox, and Safari and other Apple platforms stop trusting chains with P-256 root or intermediate CA keys</td>
+<td>Google, Microsoft, Mozilla, Apple</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The rule targets the certificate authority's keys in your chain. Your own site key alone does not trigger it.</li>
+<li>Check which authority issued your certificate and what its chain uses. Ask your provider if unsure.</li>
+<li>Make certificate renewal automatic before March.</li>
+<li>Google says it may move the date earlier with less notice.</li>
+<li>Every major browser now shares the same date. Mozilla and Apple joined on 10 December.</li>
+<li>Let's Encrypt asks certificate software to default to P-384 or RSA-3072 keys, and aims to offer post-quantum certificates in early February 2027.</li>
+</ul>
+<h3><span class="num">03.2</span>NSA SIX-STEP CHECKLIST</h3>
 <p class="sys">source: NSA advisory PP-26-4956</p>
 <div class="tw"><table>
 <thead>
@@ -304,13 +397,13 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 <tr>
 <td>01</td>
 <td>Inventory cryptography</td>
-<td>Enumerate TLS, IPsec, SSH, PKI, code signing, Wi-Fi, identity credentials; record algorithms; flag critical, internet-facing and long-lived-data systems; list products, patch levels, owners</td>
+<td>Enumerate TLS, IPsec, SSH, PKI, code signing, Wi-Fi, identity credentials; record algorithms; flag critical, internet-facing and long-lived-data systems</td>
 <td>Low-medium</td>
 </tr>
 <tr>
 <td>02</td>
 <td>Move TLS to 1.3</td>
-<td>Enable PQC settings where available; remove weak curves and deprecated DH groups; hybrid per RFC 10024; fall back to TLS 1.2 with CNSA 1.0 where needed</td>
+<td>Enable PQC settings where available; remove weak curves and deprecated DH groups; hybrid per RFC 10024</td>
 <td>Low</td>
 </tr>
 <tr>
@@ -322,13 +415,13 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 <tr>
 <td>04</td>
 <td>Certificates, PKI, code signing</td>
-<td>Reissue certificates on deprecated algorithms; re-sign software and firmware; remove old trust anchors; assign owners</td>
+<td>Reissue certificates on deprecated algorithms; re-sign software and firmware; remove old trust anchors</td>
 <td>Medium</td>
 </tr>
 <tr>
 <td>05</td>
 <td>Software and firmware updates</td>
-<td>Apply vendor updates that enable PQC; test before production; lock to approved profile; query vendors on readiness</td>
+<td>Apply vendor updates that enable PQC; test before production; lock to approved profile</td>
 <td>Low-medium</td>
 </tr>
 <tr>
@@ -339,7 +432,7 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 </tr>
 </tbody>
 </table></div>
-<h3><span class="num">03.2</span>NSA PRESS RELEASE ADDITIONS</h3>
+<h3><span class="num">03.3</span>NSA PRESS RELEASE ADDITIONS</h3>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -370,8 +463,8 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 </tr>
 </tbody>
 </table></div>
-<h3><span class="num">03.3</span>PRACTITIONER GUIDANCE</h3>
-<p class="sys">source: Filippo Valsorda / unofficial / self-described as hastily drafted</p>
+<h3><span class="num">03.4</span>PRACTITIONER GUIDANCE</h3>
+<p class="sys">sources: Filippo Valsorda; PostQuantum.com / unofficial</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -382,43 +475,43 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 <tbody>
 <tr>
 <td>Key exchange</td>
-<td>Drop 256-bit ECC-only key exchange; move to ML-KEM hybrids (X25519MLKEM768 for TLS)</td>
+<td>Drop 256-bit ECC-only key exchange; enable hybrid X25519MLKEM768; measure how many connections actually use it</td>
 </tr>
 <tr>
-<td>Authentication</td>
-<td>Prepare to require ML-DSA, or RSA-3072 / P-384</td>
+<td>Certificate authorities and signing</td>
+<td>Move CA, code-signing and identity-token keys first, to ML-DSA where verifiers support it, otherwise RSA-3072 or P-384</td>
 </tr>
 <tr>
-<td>Signature preference order</td>
-<td>ML-DSA, then RSA-3072 or P-384, then RSA-2048 only if nothing else works</td>
+<td>Server keys</td>
+<td>Replace P-256 server keys; check long-validity certificates and pinned intermediates</td>
 </tr>
 <tr>
 <td>Private PKI</td>
 <td>Move to ML-DSA where possible</td>
 </tr>
 <tr>
-<td>Public web PKI</td>
-<td>Update TLS and ACME tooling; prepare to rotate certificates; expect RSA / P-384 stopgaps for now</td>
-</tr>
-<tr>
 <td>SSH</td>
-<td>Update OpenSSH and rotate to post-quantum hybrid keys</td>
+<td>Run OpenSSH 10.0 or later and rotate to post-quantum hybrid keys</td>
 </tr>
 <tr>
-<td>Priority</td>
-<td>Put the ML-KEM / ML-DSA transition ahead of other cryptography work</td>
+<td>VPN</td>
+<td>In WireGuard, enable the optional 256-bit pre-shared key per peer</td>
+</tr>
+<tr>
+<td>Logins</td>
+<td>Keep passkeys working; prepare a second factor that does not depend on P-256</td>
 </tr>
 <tr>
 <td>Contingency</td>
-<td>Plan for ECC or RSA attacks improving within weeks to months</td>
+<td>Plan for ECC or RSA attacks improving within months</td>
 </tr>
 <tr>
-<td>General</td>
-<td>Confirm every system can be updated quickly</td>
+<td>First 30 days</td>
+<td>Start a minimum cryptographic inventory and fully map one critical service</td>
 </tr>
 </tbody>
 </table></div>
-<h3><span class="num">03.4</span>OTHER GUIDANCE</h3>
+<h3><span class="num">03.5</span>OTHER GUIDANCE</h3>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -428,48 +521,40 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 </thead>
 <tbody>
 <tr>
+<td>NIST (3 Dec)</td>
+<td>Accelerate planned migration, starting with critical and high-risk systems</td>
+</tr>
+<tr>
+<td>Anthropic and OpenAI (5 Dec)</td>
+<td>Support the government's call to speed up the move to post-quantum cryptography</td>
+</tr>
+<tr>
 <td>Cryptography Incident Review Group</td>
 <td>Continue the transition; choose the highest security level each application supports; design for rapid algorithm replacement</td>
 </tr>
 <tr>
 <td>UK NCSC</td>
-<td>Adopt recommended post-quantum TLS profiles; confirm cloud providers' migration plans; measured migration for most users</td>
+<td>Adopt recommended post-quantum TLS profiles; confirm cloud providers' plans; make agility part of every plan</td>
 </tr>
 <tr>
 <td>Australian Signals Directorate</td>
-<td>Continue the transition; accelerate for high-risk cases; build ability to change algorithms quickly</td>
+<td>Continue the transition; accelerate for high-risk cases</td>
 </tr>
 <tr>
-<td>Eight-company joint statement</td>
-<td>Move to NIST PQC standards; accelerate as soon as possible</td>
-</tr>
-<tr>
-<td>Cloudflare (3 Dec)</td>
-<td>Require critical vendors to use post-quantum cryptography</td>
-</tr>
-<tr>
-<td>AWS (3 Dec)</td>
-<td>Backs NSA guidance; accelerating migration of API endpoints, most of which already support PQC</td>
-</tr>
-<tr>
-<td>UK NCSC (3 Dec)</td>
-<td>Make cryptographic agility part of every migration plan</td>
-</tr>
-<tr>
-<td>WireGuard (creator, 2 Dec)</td>
-<td>Enable the optional 256-bit pre-shared key per peer where possible; a WireGuard v2 is under investigation</td>
-</tr>
-<tr>
-<td>OpenSSH</td>
-<td>Run version 10.0 or later, where hybrid ML-KEM key exchange is the default; 10.1 and later warn on non-PQ connections</td>
+<td>Ethereum Foundation (6 Dec)</td>
+<td>Treat BN254 as insecure; users of affected privacy tools should withdraw calmly over the coming weeks</td>
 </tr>
 <tr>
 <td>Cloud Security Alliance</td>
-<td>Hybrid PQC deployment is a sound near-term control under either reading of the advisory</td>
+<td>Hybrid deployment is a sound near-term control under any reading</td>
+</tr>
+<tr>
+<td>Cloudflare, AWS</td>
+<td>Require critical vendors to use PQC; accelerate endpoint migration</td>
 </tr>
 </tbody>
 </table></div>
-<h3><span class="num">03.5</span>PRIORITY ORDER</h3>
+<h3><span class="num">03.6</span>PRIORITY ORDER</h3>
 <p class="sys">sequencing by this report's author / not specified by NSA</p>
 <div class="tw"><table>
 <thead>
@@ -481,23 +566,23 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 <tbody>
 <tr>
 <td>Immediate</td>
-<td>Start inventory; confirm ability to patch all systems; enable hybrid PQ key exchange where already supported</td>
+<td>Check your certificate chain against the March 2027 browser deadline; start inventory; enable hybrid key exchange where supported</td>
 </tr>
 <tr>
 <td>Short term</td>
-<td>TLS 1.3 with hybrid or PQC key exchange; apply vendor updates; rotate SSH keys; query vendors and cloud providers</td>
+<td>TLS 1.3 with hybrid or PQC key exchange; apply vendor updates; rotate SSH keys; automate certificate renewal</td>
 </tr>
 <tr>
 <td>Medium term</td>
-<td>Certificates, code signing, roots of trust; PQC requirements in procurement language</td>
+<td>Move signing and CA keys; PQC requirements in procurement language</td>
 </tr>
 <tr>
 <td>Ongoing</td>
-<td>Isolation, monitoring and mitigation plans for legacy systems; contingency plan for stopgap failure</td>
+<td>Isolation and monitoring for legacy systems; contingency plan for stopgap failure</td>
 </tr>
 </tbody>
 </table></div>
-<h3><span class="num">03.6</span>TARGET ALGORITHMS</h3>
+<h3><span class="num">03.7</span>TARGET ALGORITHMS</h3>
 <p class="sys">CNSA 2.0</p>
 <div class="tw"><table>
 <thead>
@@ -535,7 +620,7 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 </tr>
 </tbody>
 </table></div>
-<h3><span class="num">03.7</span>INTERIM FALLBACK</h3>
+<h3><span class="num">03.8</span>INTERIM FALLBACK</h3>
 <p class="sys">CNSA 1.0</p>
 <div class="tw"><table>
 <thead>
@@ -577,23 +662,37 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 </section><section id="s04"><h2><span class="num">04</span><span class="ttl">CONSIDERATIONS</span></h2>
 <h3><span class="num">04.1</span>STRATEGIC</h3>
 <ul>
-<li>The joint statement places responsibility for upgrades on companies. Government's role is convening and information sharing.</li>
-<li>No new mandates, funding or enforcement mechanisms are announced.</li>
-<li>Critical infrastructure sectors should expect direct government engagement.</li>
-<li>Executive Order 14412 (June 2026) is the policy anchor. The push predates these disclosures.</li>
-<li>Specifics are likely to be shared privately with affected sectors.</li>
-<li>House Homeland Security members have requested a classified briefing from Anthropic and OpenAI.</li>
+<li>The labs confirmed the discoveries were theirs and withheld the detail.</li>
+<li>The NSA reportedly asked both labs to keep the finding confidential and to limit the work to small teams. It cannot compel them.</li>
+<li>Anthropic has reportedly added safeguards to stop its public models developing new attacks on widely used cryptography.</li>
+<li>US officials have reportedly urged the labs to route cryptography-relevant discoveries through the government.</li>
+<li>Anthropic reportedly briefed major internet companies and agencies at its San Francisco headquarters last week, and the NSA and other agencies are giving classified briefings to banks and critical infrastructure operators.</li>
+<li>The NSA reportedly had no objection to publishing the lattice papers but asked that the elliptic-curve finding stay confidential. Neither lab has resumed full cryptography research.</li>
+<li>Senator Ron Wyden is quoted as saying adversaries are only months behind. Critics argue secrecy mainly leaves defenders in the dark.</li>
+<li><strong>Congress, 9 December.</strong> Anthropic and OpenAI gave the House Homeland Security Committee a classified briefing. No administration officials attended. Members of both parties came out backing a faster move to post-quantum standards.</li>
+<li>Rep. James Walkinshaw (D-Va.) said the country probably needs to accelerate beyond existing federal deadlines. Chairman Andrew Garbarino (R-N.Y.) suggested Congress may need to fund agency migrations and said he would welcome an NSA briefing.</li>
+<li>Reps. Thompson, Walkinshaw and Ramirez said they had more questions than answers and asked for briefings from CISA, NIST, ODNI and the National Cyber Director. Several senators said they had not been briefed.</li>
+<li><strong>Congress, 10 December.</strong> The House cybersecurity subcommittee held its public hearing, "Not If, But When: Frontier AI, Encryption Risks, and America's Readiness for a Major Incident." No AI lab or government agency testified. All four witnesses came from industry and policy groups, and encryption was one topic among several.</li>
+<li>Chairman Andy Ogles (R-Tenn.) opened by saying nothing has been broken and there is no immediate threat, but that AI has moved up a deadline built around quantum computers still years away.</li>
+<li>Rep. Walkinshaw asked whether the 2030 federal deadline is fast enough. Armadin's Stacy O'Mara said she is not a cryptography expert and pointed to NIST's pending revision. The AI Now Institute's Aya Ibrahim said the urgency is real for national security systems, but ordinary businesses should not be pushed into expensive changes absent an immediate risk.</li>
+<li>Dragos's Rob Lee said governments tend to set timelines by what their industries can manage, not by what adversaries will do. He urged officials to say plainly if many organizations will in practice be exposed before 2030.</li>
+<li>Ranking Member Delia Ramirez (D-Ill.) said agencies' and AI companies' statements had raised more questions than they answered. Lee said CISA and the NSA should be funded to act as the calm, authoritative voice on encryption risk.</li>
+<li>Walkinshaw asked for CISA, ODNI and the National Cyber Director to testify publicly before the end of the year.</li>
+<li>No legislation, deadline or funding figure has come out of either session.</li>
+<li>Reuters reports the NSA is weighing restrictions on AI labs' cryptography research. The NSA has not confirmed asking the labs to pause or narrow it.</li>
+<li>Cryptographer Paul Grubbs argues the labs' new filters on cryptanalysis also block legitimate defensive research and hand government agencies a knowledge advantage.</li>
+<li>On 9 December, 83 digital-asset organizations, including Coinbase, PayPal and Ripple, committed to publish post-quantum roadmaps.</li>
+<li>The EU, France, the Netherlands, Poland, Singapore, India and Australia have issued statements. Only India's names P-256.</li>
+<li>The joint statement still places responsibility for upgrades on companies. No new US mandate or funding has been announced.</li>
 </ul>
 <h3><span class="num">04.2</span>TECHNICAL</h3>
 <ul>
-<li>NSA guidance favors configuration changes and patches over redesign.</li>
 <li>Hybrid key exchange stays protected by its ML-KEM half if the classical curve fails.</li>
-<li>NSA now permits hybrids, a change from its earlier position.</li>
+<li>Encryption is ahead of authentication. Most post-quantum deployment so far protects the connection, not the certificate.</li>
+<li>Performance work is under way for the stopgaps. Cloudflare reports P-384 signing running 11 to 14 times faster with a new patch.</li>
 <li>CNSA 2.0 mandates ML-KEM-1024 and ML-DSA-87. Common commercial hybrids use ML-KEM-768.</li>
-<li>After upgrading, lock products to approved profiles. Do not leave non-PQC defaults enabled.</li>
-<li>Authentication moves from a later priority to a current one.</li>
-<li>Compatibility testing is required. PQ-only servers reportedly reject some older clients.</li>
-<li>Encryption is ahead of authentication: about 73% of human connections to Cloudflare use post-quantum encryption, but still rely on classical certificates.</li>
+<li>After upgrading, lock products to approved profiles.</li>
+<li>Cryptographic agility matters more than any single migration. Future attacks may be found against whatever comes next.</li>
 </ul>
 <h3><span class="num">04.3</span>EVIDENCE CAVEATS</h3>
 <div class="tw"><table>
@@ -605,44 +704,68 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 </thead>
 <tbody>
 <tr>
-<td>NSA's preference for P-384 predates this advisory by years</td>
-<td>The curve list may be standing policy, not a new signal</td>
+<td>The elliptic-curve report rests on unnamed sources</td>
+<td>Strong signal, not confirmation; the labs declined to confirm it</td>
 </tr>
 <tr>
-<td>Advisory reportedly dated 1 December and silent on AI disclosures</td>
-<td>Link between checklist and discoveries is indirect</td>
+<td>Chrome did not describe P-256 as broken</td>
+<td>The deadline shows concern, not proof</td>
 </tr>
 <tr>
-<td>NSA has not confirmed the 256-bit curve reading</td>
-<td>Inference is unconfirmed, not disproven</td>
+<td>Former NSA cybersecurity director Rob Joyce: no RSA break, elliptic curves still solid, a strategic call, not an emergency</td>
+<td>The calm end of expert opinion</td>
 </tr>
 <tr>
-<td>Cloudflare CEO's warning is broader than the government's</td>
-<td>Whether RSA is affected remains disputed</td>
+<td>Bruce Schneier relayed a source saying P-256 was broken</td>
+<td>The alarmed end; reported, not independently confirmed</td>
 </tr>
 <tr>
-<td>Anthropic lattice papers judged far from practical</td>
-<td>Do not treat the 30 Nov papers as the reason for the NSA warning</td>
+<td>Investor Matt Huang, citing briefings: new classical attacks, not limited to one curve, not yet practical</td>
+<td>A briefed party's account, not an official one</td>
 </tr>
 <tr>
-<td>Blockstream CEO Adam Back: NSA implies nothing new on 256-bit curves; it dropped P-256 under CNSA 1.0 in 2015</td>
-<td>Strongest counter to the 256-bit curve reading</td>
+<td>NYT, 9 Dec: cost estimate, classical attack, found "without much prodding"</td>
+<td>The most detailed account so far; still sourced to unnamed people</td>
 </tr>
 <tr>
-<td>NSA's CNSA 2.0 FAQ (Oct 2026) describes small curves as deprecated in national security systems since 2016</td>
-<td>Supports the standing-policy explanation</td>
+<td>Justin Drake's secp256k1 warning is labeled by him as speculative</td>
+<td>Do not treat it as a finding about Bitcoin's curve</td>
 </tr>
 <tr>
-<td>NSA's own release calls the discoveries a "significant threat"; the joint statement says not immediate and widespread</td>
-<td>Official messaging is not fully consistent</td>
+<td>Blockstream's Adam Back: NSA dropped P-256 in 2015</td>
+<td>The NSA checklist alone proves little; later events carry more weight</td>
 </tr>
 <tr>
-<td>NIST has made no public comment</td>
-<td>The standards body's position is unknown</td>
+<td>Cost and timing estimates differ by orders of magnitude</td>
+<td>Nobody outside the briefed group can size the risk</td>
 </tr>
 <tr>
-<td>Vitalik Buterin (X, 2 Dec, 16:23 PT, before the Cloudflare CEO's posts): results should be published openly, or at minimum the affected algorithms and degree of impact named; says nothing seen so far meets the bar for withholding</td>
-<td>Process criticism, not a technical finding; outsiders cannot evaluate the claims</td>
+<td>Vitalik Buterin: results should be published openly, or at least the affected algorithms named</td>
+<td>Outsiders still cannot evaluate the claims</td>
+</tr>
+<tr>
+<td>Hearing witness Aya Ibrahim (AI Now Institute): AI scales existing weaknesses more than it creates new ones; the NSA pushed fast migration without a tangible public justification; ordinary businesses should not be compelled into costly changes</td>
+<td>The main skeptical voice on the record in Congress</td>
+</tr>
+<tr>
+<td>Hearing witness Stacy O'Mara (Armadin): AI-assisted research has narrowed safety margins; attackers more often use stolen passwords and exposed keys than break encryption</td>
+<td>A middle position: real, but not the most likely way in</td>
+</tr>
+<tr>
+<td>Daniel J. Bernstein and Tanja Lange (14 Dec): the rumored attack, about 2^86 work per P-256 key, matches a machine they described in 2012 whose setup alone would take about 2^170 operations; they blame NSA's "ambiguous dribbles" for both panic and panic fatigue</td>
+<td>Counting work per key alone can overstate the threat; the open question is whether AI removed the setup cost</td>
+</tr>
+<tr>
+<td>Bruce Schneier: newer post-quantum algorithms are less studied and may be more exposed to AI cryptanalysis, not less; crypto agility matters most</td>
+<td>A caution against treating any single replacement as final</td>
+</tr>
+<tr>
+<td>16 Dec: a Tsinghua University preprint, written with an AI coding tool, claims a new classical method against the elliptic-curve problem behind Bitcoin's keys; its author and other cryptographers say it is not practical</td>
+<td>A separate result; not known to be the labs' finding</td>
+</tr>
+<tr>
+<td>Lawmakers who received the classified briefing said nothing contradicted public reporting</td>
+<td>Mild corroboration of the press accounts, without detail</td>
 </tr>
 </tbody>
 </table></div>
@@ -657,39 +780,49 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 </thead>
 <tbody>
 <tr>
-<td>Cloudflare</td>
-<td>Key internal components support PQC</td>
-<td>End of 2026</td>
+<td>Microsoft</td>
+<td>Windows stops trusting P-256 root certificates</td>
+<td>23 Feb 2027</td>
+</tr>
+<tr>
+<td>Google, Microsoft, Mozilla, Apple</td>
+<td>All major browsers stop trusting P-256 CA keys</td>
+<td>15 Mar 2027</td>
+</tr>
+<tr>
+<td>Let's Encrypt</td>
+<td>Post-quantum certificates generally available (target)</td>
+<td>Early Feb 2027</td>
 </tr>
 <tr>
 <td>Cloudflare</td>
-<td>Ready to issue post-quantum Merkle Tree Certificates; own certificate authority planned</td>
+<td>Ready to issue post-quantum certificates</td>
 <td>Q1 2027</td>
 </tr>
 <tr>
-<td>Cloudflare</td>
-<td>Post-quantum tokens, TLS and SSH on internal and customer-facing interfaces</td>
-<td>Q2 2027</td>
+<td>OpenAI, Anthropic</td>
+<td>Post-quantum standards on their own systems</td>
+<td>First half of 2027</td>
+</tr>
+<tr>
+<td>Bitcoin developers (nine, as individuals)</td>
+<td>Draft post-quantum signature proposals</td>
+<td>End of Jan 2027</td>
 </tr>
 <tr>
 <td>Cloudflare</td>
-<td>All products and infrastructure fully post-quantum</td>
+<td>All products fully post-quantum</td>
+<td>End of 2027 (was 2029)</td>
+</tr>
+<tr>
+<td>Ethereum Foundation</td>
+<td>Post-quantum security</td>
 <td>End of 2027 (was 2029)</td>
 </tr>
 <tr>
 <td>US / NSA (prior guidance)</td>
 <td>New acquisitions comply with CNSA 2.0</td>
 <td>2027</td>
-</tr>
-<tr>
-<td>Google</td>
-<td>Full post-quantum security target</td>
-<td>2029</td>
-</tr>
-<tr>
-<td>US / NSA (prior guidance)</td>
-<td>Legacy national security systems phased out</td>
-<td>2030</td>
 </tr>
 <tr>
 <td>US / EO 14412</td>
@@ -702,29 +835,19 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 <td>31 Dec 2031</td>
 </tr>
 <tr>
-<td>US / NIST roadmap</td>
-<td>Quantum-vulnerable algorithms removed</td>
-<td>2035</td>
+<td>US / NIST</td>
+<td>RSA and elliptic curves deprecated; a faster timetable is promised</td>
+<td>After 2030 (under revision)</td>
 </tr>
 <tr>
-<td>UK / NCSC</td>
-<td>Discovery and planning</td>
-<td>2028</td>
+<td>US / NIST</td>
+<td>RSA and elliptic curves disallowed</td>
+<td>After 2035 (under revision)</td>
 </tr>
 <tr>
 <td>UK / NCSC</td>
 <td>Highest-priority migration</td>
 <td>1 Jan 2031</td>
-</tr>
-<tr>
-<td>UK / NCSC</td>
-<td>Full migration</td>
-<td>2035</td>
-</tr>
-<tr>
-<td>EU</td>
-<td>Member states begin transition</td>
-<td>End of 2026</td>
 </tr>
 <tr>
 <td>EU</td>
@@ -733,18 +856,14 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 </tr>
 </tbody>
 </table></div>
-<ul>
-<li>The 2 December NSA advisory sets no new deadlines.</li>
-<li>UK NCSC states its timeline and advice are unchanged.</li>
-<li>Cloudflare's two-year acceleration is the first concrete schedule change by a briefed party.</li>
-</ul>
 <h3><span class="num">04.5</span>INDIVIDUALS</h3>
 <ul>
-<li>Briefed executives indicate ordinary users should see little direct impact.</li>
-<li>Protection arrives through software updates. Keep devices and applications updated.</li>
+<li>Keep devices, browsers and apps updated. Protection arrives through updates.</li>
+<li>Officials and the labs say there is no immediate threat to the public.</li>
 <li>Traditional banking is described as expected to be fine.</li>
-<li>Cryptocurrency exposure is uncertain. Bitcoin and Ethereum rely on a 256-bit elliptic curve. Bitcoin fell roughly 7% to a reported two-year low on 3 December. There is no public evidence that the discoveries allow theft of funds.</li>
-<li>Some messaging apps (Signal, iMessage) already add post-quantum protection.</li>
+<li>Ethereum is testing post-quantum consensus on public test networks, with a draft proposal (EIP-8558) under discussion. Vitalik Buterin has also proposed a minimal path for Bitcoin to add quantum-resistant signatures.</li>
+<li>Cryptocurrency: no official source names Bitcoin's curve. Bitcoin fell to a reported low of $42,615 on 5 December. Follow your wallet's or exchange's own guidance.</li>
+<li>Be alert to scams that use this news.</li>
 </ul>
 
 </section><section id="s05"><h2><span class="num">05</span><span class="ttl">OPEN QUESTIONS</span></h2>
@@ -757,40 +876,36 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 </thead>
 <tbody>
 <tr>
-<td>What was discovered, and by whom</td>
-<td>Not disclosed</td>
+<td>Which algorithms and curves are affected</td>
+<td>Not officially named; elliptic curves reported</td>
 </tr>
 <tr>
-<td>Which algorithms and key sizes are affected</td>
-<td>Not disclosed; inferred only</td>
-</tr>
-<tr>
-<td>Whether RSA is affected</td>
+<td>Whether it reaches beyond P-256</td>
 <td>Disputed</td>
 </tr>
 <tr>
-<td>Whether the attack is classical or quantum</td>
-<td>Inferred classical; unconfirmed</td>
+<td>Whether RSA is affected</td>
+<td>No evidence that it is; press reports say not</td>
 </tr>
 <tr>
-<td>Cost and practicality of the attack</td>
+<td>What the attack is and what it costs</td>
+<td>Not disclosed; estimates vary enormously</td>
+</tr>
+<tr>
+<td>How long before it becomes practical</td>
 <td>Unknown</td>
 </tr>
 <tr>
-<td>Whether the warning relates to Anthropic's research</td>
-<td>Unclear officially; Cloudflare CEO says separate</td>
-</tr>
-<tr>
-<td>Cloudflare CEO's "worse than that" reply</td>
-<td>Stopped loading; cause unknown; reported elsewhere as deleted</td>
-</tr>
-<tr>
-<td>Number of industry signatories</td>
-<td>Eight on Anthropic and OpenAI pages; nine (adding SpaceX) in Cloudflare's post</td>
-</tr>
-<tr>
-<td>Time before techniques become public</td>
+<td>Whether and when the mathematics will be published</td>
 <td>Unknown</td>
+</tr>
+<tr>
+<td>NIST's revised deprecation dates</td>
+<td>Promised, not issued</td>
+</tr>
+<tr>
+<td>Whether other governments or labs already knew</td>
+<td>Speculation only</td>
 </tr>
 </tbody>
 </table></div>
@@ -798,66 +913,99 @@ Nothing in this report is a recommendation to buy, sell or hold any asset.</p>
 </section><section id="s06"><h2><span class="num">06</span><span class="ttl">MONITOR</span></h2>
 <ul>
 <li>Any published paper, code or demonstration</li>
-<li>Valsorda's promised follow-up guidance</li>
-<li>Further Cryptography Incident Review Group statements</li>
-<li>Revised NSA, CISA, NIST, NCSC or EU deadlines</li>
-<li>Other large operators following Cloudflare's accelerated schedule</li>
-<li>Vendor updates: TLS libraries, OpenSSH, VPN products, browsers</li>
+<li>Whether CISA, ODNI or the National Cyber Director testify publicly, as requested, before year end</li>
+<li>Whether CISA, NIST, ODNI or the NSA brief Congress, and any funding or legislation that follows</li>
+<li>Whether the NSA formally restricts AI labs' cryptography research</li>
+<li>NIST's revised deprecation timetable</li>
+<li>Any browser moving its 15 March 2027 date earlier</li>
+<li>Further statements from the labs or the Cryptography Incident Review Group</li>
 <li>Post-quantum certificate availability on the public web</li>
-<li>Sector-specific guidance for critical infrastructure</li>
-<li>Outcome of the requested congressional briefing</li>
+<li>Responses from Bitcoin, Ethereum and other networks</li>
 </ul>
 
-</section><section id="s07"><h2><span class="num">07</span><span class="ttl">SOURCES</span></h2>
-<h3><span class="num">07.1</span>SOURCE NOTES</h3>
-<p><strong class="flag"><i>+</i>VALSORDA (ref 08).</strong>
+</section><section id="s07"><h2><span class="num">07</span><span class="ttl">CHANGELOG</span></h2>
+<p><strong>Edit history (5 entries)</strong></p>
+<ol>
+<li>Reported about 11:59 p.m. Pacific time, December 2, 2026. First version, from the joint statement, the NSA advisory and two news reports.</li>
+<li>Updated about 12:10 a.m. Pacific time, December 3, 2026, with Filippo Valsorda's full analysis, the NSA press release and the executive order deadlines.</li>
+<li>Updated 8:00 a.m. Pacific time, December 3, 2026, with Cloudflare's 2027 schedule and a Read First section.</li>
+<li>Updated 8:40 a.m. Pacific time, December 3, 2026, with Adam Back's counter-argument, Vitalik Buterin's post and tool-specific steps. First published to the web at 9:25 a.m.</li>
+<li>Updated 5:00 p.m. Pacific time, December 16, 2026, with the Anthropic and OpenAI statement, two New York Times reports including Anthropic's cost estimate, the congressional briefing and hearing, the browser deadlines, the NIST statement and the Ethereum Foundation warning. Raised confidence on P-256. Removed the line saying NIST had not commented.</li>
+</ol>
+
+</section><section id="s08"><h2><span class="num">08</span><span class="ttl">SOURCES</span></h2>
+<h3><span class="num">08.1</span>SOURCE NOTES</h3>
+<p><strong class="flag"><i>+</i>NEW YORK TIMES (ref 12).</strong>
+Read through other outlets' coverage, not directly. Its sources are unnamed.</p>
+<p><strong class="flag"><i>+</i>NEW YORK TIMES, 9 DECEMBER (ref 12, follow-up).</strong>
+Read through coverage and a cryptographer's summary, not directly. Its sources are unnamed.</p>
+<p><strong class="flag"><i>+</i>X POSTS (refs 17 to 22).</strong>
+Read directly on X on 8, 9 and 16 December. They are individuals' accounts, not official statements.</p>
+<p><strong class="flag"><i>+</i>HOUSE HEARING (refs 04, 04a).</strong>
+Witness positions come from the combined written testimony. Members' spoken remarks come from the hearing video's automatic captions, read on 16 December. They are paraphrased here, and automatic captions can mis-hear words.</p>
+<p><strong class="flag"><i>+</i>REDDIT.</strong>
+Not read. The browser tools available here refuse reddit.com.</p>
+<p><strong class="flag"><i>+</i>WIRED (ref 23).</strong>
+Listed as further reading. Not read for this report.</p>
+<p><strong class="flag"><i>+</i>VALSORDA (ref 09).</strong>
 An expert inference from the advisory's wording, described by its author as hastily drafted.</p>
-<p><strong class="flag"><i>+</i>CLOUDFLARE (ref 09).</strong>
-Timeline details taken from news coverage and a syndicated copy of the company's 3 December post.</p>
-<p><strong class="flag"><i>+</i>BUTERIN (ref 17).</strong>
-Read directly from the post. It predates the Cloudflare CEO's statements by about three hours, so it does not respond to them.</p>
-<p><strong class="flag"><i>+</i>JOINT STATEMENT (ref 01).</strong>
-The opening section was reviewed in excerpts only.</p>
-<h3><span class="num">07.2</span>GOVERNMENT AND STANDARDS</h3>
+<p><strong class="flag"><i>+</i>SECONDARY COVERAGE.</strong>
+The Edge and Windows dates, the Schneier and Joyce remarks, and the international statements come from news coverage, not the primary documents.</p>
+<h3><span class="num">08.2</span>GOVERNMENT AND STANDARDS</h3>
 <ol start="01">
 <li>ONCD, NSA, CISA. Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities. 2 December 2026. <a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities" rel="noopener">https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities</a></li>
 <li>NSA. Immediate Actions to Push Toward Post-Quantum. PP-26-4956, December 2026, Ver 1.0.</li>
+<li>NIST. Statement on Implications of Recent Research on Cryptographic Security. 3 December 2026. <a href="https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security" rel="noopener">https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security</a></li>
+<li>House Committee on Homeland Security. Not If, But When: Frontier AI, Encryption Risks, and America's Readiness for a Major Incident. 10 December 2026. <a href="https://homeland.house.gov/hearing/not-if-but-when-frontier-ai-encryption-risks-and-americas-readiness-for-a-major-incident/" rel="noopener">https://homeland.house.gov/hearing/not-if-but-when-frontier-ai-encryption-risks-and-americas-readiness-for-a-major-incident/</a>
+    Hearing video (about 2 hours 11 minutes). <a href="https://www.youtube.com/watch?v=96a-IfRmyO8" rel="noopener">https://www.youtube.com/watch?v=96a-IfRmyO8</a>
+    Combined written testimony of all four witnesses (ref 04a). <a href="https://homeland.house.gov/wp-content/uploads/2026/12/2026-12-10-CIP-HRG-Testimony.pdf" rel="noopener">https://homeland.house.gov/wp-content/uploads/2026/12/2026-12-10-CIP-HRG-Testimony.pdf</a></li>
 <li>IETF. RFC 10024: Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3. <a href="https://datatracker.ietf.org/doc/rfc10024/" rel="noopener">https://datatracker.ietf.org/doc/rfc10024/</a></li>
-<li>IETF. Internet-Draft: CNSA Suite 2.0 Profile for TLS 1.3. <a href="https://datatracker.ietf.org/doc/draft-becker-cnsa2-tls-profile/" rel="noopener">https://datatracker.ietf.org/doc/draft-becker-cnsa2-tls-profile/</a></li>
 <li>ASD's ACSC, CISA, NSA. Post-quantum questions to ask your vendors. 2026. <a href="https://www.cyber.gov.au/publication/post-quantum-questions-to-ask-your-vendors" rel="noopener">https://www.cyber.gov.au/publication/post-quantum-questions-to-ask-your-vendors</a></li>
-<li>CISA, NSA, NIST. Quantum-Readiness: Migration to Post-Quantum Cryptography. 2023. <a href="https://www.cisa.gov/resources-tools/resources/quantum-readiness-migration-post-quantum-cryptography" rel="noopener">https://www.cisa.gov/resources-tools/resources/quantum-readiness-migration-post-quantum-cryptography</a></li>
 </ol>
-<h3><span class="num">07.3</span>INDUSTRY AND EXPERT</h3>
+<h3><span class="num">08.3</span>INDUSTRY AND EXPERT</h3>
 <ol start="07">
+<li>OpenAI and Anthropic. Joint statement on recent advances in cryptography. 5 December 2026. <a href="https://openai.com/index/joint-statement-recent-advances-cryptography/" rel="noopener">https://openai.com/index/joint-statement-recent-advances-cryptography/</a></li>
 <li>Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, Oracle. Joint statement on transition to post-quantum cryptography. 2 December 2026. <a href="https://openai.com/index/joint-statement-post-quantum-cryptography/" rel="noopener">https://openai.com/index/joint-statement-post-quantum-cryptography/</a></li>
 <li>Filippo Valsorda. What to Make of the NSA Advisory. 2 December 2026. <a href="https://words.filippo.io/nsa-advisory/" rel="noopener">https://words.filippo.io/nsa-advisory/</a></li>
-<li>Cloudflare. Project Quantum Leap: Cloudflare will be fully post-quantum in 2027. 3 December 2026. <a href="https://blog.cloudflare.com/project-quantum-leap/" rel="noopener">https://blog.cloudflare.com/project-quantum-leap/</a></li>
-<li>Tenable. Anthropic's lattice cryptography papers: FAQ. <a href="https://www.tenable.com/blog/anthropics-lattice-cryptography-papers-what-they-mean-for-post-quantum-security" rel="noopener">https://www.tenable.com/blog/anthropics-lattice-cryptography-papers-what-they-mean-for-post-quantum-security</a></li>
+<li>Justin Drake and Antonio Sanso, Ethereum Foundation. A security warning about the BN254 curve. 6 December 2026. <a href="https://blog.ethereum.org/2026/12/06/bn254-security-warning" rel="noopener">https://blog.ethereum.org/2026/12/06/bn254-security-warning</a></li>
+<li>Cloudflare. Project Quantum Leap. 3 December 2026. <a href="https://blog.cloudflare.com/project-quantum-leap/" rel="noopener">https://blog.cloudflare.com/project-quantum-leap/</a>
+    Also: Bruce Schneier. Crypto-Gram, 15 December 2026. <a href="https://www.schneier.com/crypto-gram/archives/2026/1215.html" rel="noopener">https://www.schneier.com/crypto-gram/archives/2026/1215.html</a>
+    Also: Daniel J. Bernstein and Tanja Lange. Cube-root attacks. 14 December 2026. <a href="https://projectbullrun.org/statements/20261214-cuberoot.html" rel="noopener">https://projectbullrun.org/statements/20261214-cuberoot.html</a></li>
 </ol>
-<h3><span class="num">07.4</span>NEWS AND SECONDARY</h3>
-<ol start="11">
-<li>The Hacker News. NSA Urges Immediate Post-Quantum Migration After Undisclosed AI Cryptography Discoveries. <a href="https://thehackernews.com/2026/12/nsa-urges-immediate-post-quantum.html" rel="noopener">https://thehackernews.com/2026/12/nsa-urges-immediate-post-quantum.html</a></li>
-<li>VentureBeat. NSA cites AI discoveries in encryption warning. <a href="https://venturebeat.com/security/nsa-cites-ai-discoveries-in-encryption-warning-as-a-cryptographer-says-the-threat-may-not-require-quantum-computers" rel="noopener">https://venturebeat.com/security/nsa-cites-ai-discoveries-in-encryption-warning-as-a-cryptographer-says-the-threat-may-not-require-quantum-computers</a></li>
-<li>Vibe Math Lab. Cloudflare CEO says assume RSA and elliptic curves are affected. <a href="https://vibemathlab.com/news/cloudflare-ceo-prince-rsa-elliptic-curve-briefing-2026-12" rel="noopener">https://vibemathlab.com/news/cloudflare-ceo-prince-rsa-elliptic-curve-briefing-2026-12</a></li>
-<li>Breaking Defense. NSA urges 'immediate' shift to post-quantum encryption for National Security Systems. <a href="https://breakingdefense.com/2026/12/nsa-urges-immediate-shift-to-post-quantum-encryption-for-national-security-systems/" rel="noopener">https://breakingdefense.com/2026/12/nsa-urges-immediate-shift-to-post-quantum-encryption-for-national-security-systems/</a></li>
-<li>Sulat AI &amp; Tech News. NSA urges an immediate push to post-quantum cryptography. <a href="https://news.sulat.com/2026/12/03/nsa-post-quantum-advisory/" rel="noopener">https://news.sulat.com/2026/12/03/nsa-post-quantum-advisory/</a></li>
-<li>Latvian news roundup on Cloudflare CEO and Bitcoin. 3 December 2026.</li>
-<li>Vitalik Buterin (@VitalikButerin). Post on X. 2 December 2026, 16:23 PT.</li>
-<li>Bitcoin Magazine. Apple, Google and OpenAI Back NSA's Urgent Push for Post-Quantum Encryption (Adam Back remarks). <a href="https://bitcoinmagazine.com/news/tech-giants-back-nsa-post-quantum-push" rel="noopener">https://bitcoinmagazine.com/news/tech-giants-back-nsa-post-quantum-push</a></li>
-<li>Reuters, via The Star. NSA says recent discoveries by AI firms pose 'significant threat' to encryption. <a href="https://www.thestar.com.my/tech/tech-news/2026/12/03/nsa-says-recent-discoveries-by-ai-firms-pose-039significant-threat039-to-encryption" rel="noopener">https://www.thestar.com.my/tech/tech-news/2026/12/03/nsa-says-recent-discoveries-by-ai-firms-pose-039significant-threat039-to-encryption</a></li>
-<li>Cloud Security Alliance. Urgency From Undisclosed Findings: The NSA's Immediate-PQC Advisory. <a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-nsa-immediate-pqc-directive-private-disclo/" rel="noopener">https://labs.cloudsecurityalliance.org/research/csa-research-note-nsa-immediate-pqc-directive-private-disclo/</a></li>
-<li>MACCUS. NSA urges an immediate move to post-quantum cryptography after AI findings (WireGuard, CNSA FAQ). <a href="https://maccus.fr/en/nsa-post-quantum-cryptography/" rel="noopener">https://maccus.fr/en/nsa-post-quantum-cryptography/</a></li>
-<li>Mallory. NSA and UK NCSC Urge Faster Migration to Post-Quantum Cryptography (AWS, NCSC). <a href="https://mallory.ai/stories/01a237ba-e6f1-7cc1-b22f-39bf49cb564f" rel="noopener">https://mallory.ai/stories/01a237ba-e6f1-7cc1-b22f-39bf49cb564f</a></li>
+<h3><span class="num">08.4</span>NEWS AND SECONDARY</h3>
+<ol start="12">
+<li>The New York Times, 7 December 2026, as covered by MLQ. <a href="https://mlq.ai/news/anthropic-found-an-elliptic-curve-weakness-in-october-sources-say/" rel="noopener">https://mlq.ai/news/anthropic-found-an-elliptic-curve-weakness-in-october-sources-say/</a>
+    Follow-up: The New York Times. How Anthropic's AI Discovery Ignited a Race to Protect the Internet. 9 December 2026. <a href="https://www.nytimes.com/2026/12/09/us/anthropic-ai-encryption-internet-security.html" rel="noopener">https://www.nytimes.com/2026/12/09/us/anthropic-ai-encryption-internet-security.html</a></li>
+<li>TechCrunch. OpenAI and Anthropic say newfound cryptography vulnerabilities aren't an immediate threat. <a href="https://techcrunch.com/2026/12/05/openai-and-anthropic-say-newfound-cryptography-vulnerabilities-arent-an-immediate-threat/" rel="noopener">https://techcrunch.com/2026/12/05/openai-and-anthropic-say-newfound-cryptography-vulnerabilities-arent-an-immediate-threat/</a></li>
+<li>The Register. Google, Mozilla kicking out P-256. <a href="https://www.theregister.com/security/2026/12/04/google-mozilla-kicking-out-p-256-in-wake-of-mystery-cryptographic-algo-weakness/5314707" rel="noopener">https://www.theregister.com/security/2026/12/04/google-mozilla-kicking-out-p-256-in-wake-of-mystery-cryptographic-algo-weakness/5314707</a></li>
+<li>PostQuantum.com. Is P-256 Broken? What I'm Hearing and What to Do. <a href="https://postquantum.com/post-quantum/is-p256-broken/" rel="noopener">https://postquantum.com/post-quantum/is-p256-broken/</a>
+    Also: Nextgov/FCW. Classified briefing prompts lawmakers to back faster shift to quantum-resistant encryption. 10 December 2026. <a href="https://www.nextgov.com/cybersecurity/2026/12/classified-briefing-prompts-lawmakers-back-faster-shift-quantum-resistant-encryption/417702/" rel="noopener">https://www.nextgov.com/cybersecurity/2026/12/classified-briefing-prompts-lawmakers-back-faster-shift-quantum-resistant-encryption/417702/</a>
+    Also: PostQuantum.com. PQC deadlines after the NSA warning (Apple, Mozilla, Microsoft dates). <a href="https://postquantum.com/pqc-migration-timelines/pqc-response-nsa-warning/" rel="noopener">https://postquantum.com/pqc-migration-timelines/pqc-response-nsa-warning/</a>
+    Also: The Block. AI-generated research claims new theoretical advance in breaking cryptography used by Bitcoin. 16 December 2026. <a href="https://www.theblock.co/news/ecosystems/2026-12-16-ai-generated-research-claims-new-theoretical-advance-in-breaking-cryptography-used-by-bitcoin-but-method-remains-impractical-455792" rel="noopener">https://www.theblock.co/news/ecosystems/2026-12-16-ai-generated-research-claims-new-theoretical-advance-in-breaking-cryptography-used-by-bitcoin-but-method-remains-impractical-455792</a></li>
+<li>BleepingComputer. Anthropic blocks AI-assisted cryptanalysis amid fears of ECC weakness. <a href="https://www.bleepingcomputer.com/news/security/anthropic-blocks-ai-assisted-cryptanalysis-amid-fears-of-ecc-weakness/" rel="noopener">https://www.bleepingcomputer.com/news/security/anthropic-blocks-ai-assisted-cryptanalysis-amid-fears-of-ecc-weakness/</a></li>
+</ol>
+<h3><span class="num">08.5</span>POSTS ON X</h3>
+<ol start="17">
+<li>Matt Huang (@matthuang). 4 December 2026. <a href="https://x.com/matthuang/status/2128852938432897231" rel="noopener">https://x.com/matthuang/status/2128852938432897231</a></li>
+<li>Matt Huang (@matthuang). 5 December 2026. <a href="https://x.com/matthuang/status/2129274509308088643" rel="noopener">https://x.com/matthuang/status/2129274509308088643</a></li>
+<li>Justin Drake (@drakefjustin). 3 December 2026. <a href="https://x.com/drakefjustin/status/2128545577956782355" rel="noopener">https://x.com/drakefjustin/status/2128545577956782355</a></li>
+<li>Matthew Prince (@eastdakota). 7 and 8 December 2026.</li>
+<li>Vitalik Buterin (@VitalikButerin). 2 December 2026, 16:23 PT; 6 December (BN254 and BLS12-381); 12 December (Ethereum post-quantum consensus, EIP-8558).</li>
+<li>Nadim Kobeissi (@kaepora). 9 December 2026, 13:06 PT. <a href="https://x.com/kaepora/status/2130771134735888739" rel="noopener">https://x.com/kaepora/status/2130771134735888739</a></li>
+</ol>
+<h3><span class="num">08.6</span>FURTHER READING</h3>
+<ol start="23">
+<li>WIRED. All Hands on Deck: How to Understand the NSA's and Big Tech's AI Encryption Warnings. <a href="https://www.wired.com/story/all-hands-on-deck-how-to-understand-the-nsas-and-big-techs-encryption-warnings/" rel="noopener">https://www.wired.com/story/all-hands-on-deck-how-to-understand-the-nsas-and-big-techs-encryption-warnings/</a></li>
 </ol></section>
 </main>
 <footer>
 <div class="wrap">
-<p class="end">PQC-ADV / 001 / REV 04 / 2026-12-03 / END</p>
+<p class="end">PQC-ADV / 001 / REV 05 / 2026-12-16 / END</p>
 <p class="last">Nothing is established until a result is published and independently checked.</p>
 </div>
 <div class="ticker" aria-hidden="true"><div>
-<span>PQC-ADV / 001</span><span>·</span><span>REV 04 / 2026-12-03</span><span>·</span><span>no paper, code or demonstration published</span><span>·</span><span>inferences labeled</span><span>·</span><span>read the originals before acting</span><span>·</span>
-<span>PQC-ADV / 001</span><span>·</span><span>REV 04 / 2026-12-03</span><span>·</span><span>no paper, code or demonstration published</span><span>·</span><span>inferences labeled</span><span>·</span><span>read the originals before acting</span><span>·</span>
+<span>PQC-ADV / 001</span><span>·</span><span>REV 05 / 2026-12-16</span><span>·</span><span>weakness confirmed, algorithms not named</span><span>·</span><span>no paper, code or demonstration published</span><span>·</span><span>inferences labeled</span><span>·</span><span>read the originals before acting</span><span>·</span>
+<span>PQC-ADV / 001</span><span>·</span><span>REV 05 / 2026-12-16</span><span>·</span><span>weakness confirmed, algorithms not named</span><span>·</span><span>no paper, code or demonstration published</span><span>·</span><span>inferences labeled</span><span>·</span><span>read the originals before acting</span><span>·</span>
 </div></div>
 </footer>
 <script>
