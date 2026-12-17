@@ -1166,7 +1166,7 @@ The Edge and Windows dates, the Schneier and Joyce remarks, and the internationa
 <div class="ticker"><div class="tk" aria-hidden="true"><div>
 <span>PQC-ADV / 001</span><span>·</span><span>REV 05 / 2026-12-16</span><span>·</span><span>weakness confirmed, algorithms not named</span><span>·</span><span>no paper, code or demonstration published</span><span>·</span><span>inferences labeled</span><span>·</span><span>read the originals before acting</span><span>·</span>
 <span>PQC-ADV / 001</span><span>·</span><span>REV 05 / 2026-12-16</span><span>·</span><span>weakness confirmed, algorithms not named</span><span>·</span><span>no paper, code or demonstration published</span><span>·</span><span>inferences labeled</span><span>·</span><span>read the originals before acting</span><span>·</span>
-</div></div><div class="tctl"><button type="button" class="back" hidden>&larr; <span class="long">Back / </span><b></b></button><button type="button" class="next"><span class="long">Next / </span><b></b> &rarr;</button><button type="button" class="top" aria-label="Back to top">&uarr; <span class="long">Top</span></button></div></div>
+</div></div><div class="tctl"><button type="button" class="prev" hidden>&larr; <span class="long">Prev / </span><b></b></button><button type="button" class="back" hidden>&larr; <span class="long">Back / </span><b></b></button><button type="button" class="next"><span class="long">Next / </span><b></b> &rarr;</button><button type="button" class="top" aria-label="Back to top">&uarr; <span class="long">Top</span></button></div></div>
 </footer>
 <script>
 document.querySelectorAll('table').forEach(function(t){
@@ -1191,12 +1191,13 @@ document.querySelectorAll('table').forEach(function(t){
   var secs=[].slice.call(document.querySelectorAll('main section'));
   var subs=[].slice.call(document.querySelectorAll('main .subsec'));
   var hero=document.querySelector('.hero');
-  var nextB=document.querySelector('.tctl .next'), topB=document.querySelector('.tctl .top');
+  var nextB=document.querySelector('.tctl .next'), topB=document.querySelector('.tctl .top'), prevB=document.querySelector('.tctl .prev');
+  function syncPrev(){var b=document.querySelector('.tctl .back');prevB.hidden=!prevB._t||(b&&!b.hidden)}
   var rail=[].slice.call(document.querySelectorAll('.rail>ul>li'));
   var total=('0'+(secs.length-1)).slice(-2);
   function title(s){return s.querySelector('h2 .ttl').textContent}
   function visible(el){return el.offsetParent!==null}
-  var cur=-1;
+  var cur=-2;
   function update(){
     var y=window.scrollY, h=document.documentElement.scrollHeight-innerHeight;
     prog.style.width=(h>0?Math.min(100,y/h*100):0)+'%';
@@ -1212,7 +1213,10 @@ document.querySelectorAll('table').forEach(function(t){
       rail.forEach(function(li){li.classList.toggle('on',i>=0&&li.dataset.s===secs[i].id)});
       var nx=null;for(var k=i+1;k<secs.length;k++){if(visible(secs[k])){nx=secs[k];break}}
       nextB.hidden=!nx;nextB._t=nx;if(nx)nextB.querySelector('b').textContent=nx.id.slice(1);
+      var pv=null;for(var k=i-1;k>=0;k--){if(visible(secs[k])){pv=secs[k];break}}
+      prevB._t=pv;if(pv)prevB.querySelector('b').textContent=pv.id.slice(1);
     }
+    syncPrev();
     var sid=null;subs.forEach(function(s){if(visible(s)&&s.getBoundingClientRect().top<=line)sid=s.id});
     document.querySelectorAll('.rail ul ul li').forEach(function(li){li.classList.toggle('on',li.firstChild.getAttribute('href')==='#'+sid)});
   }
@@ -1237,6 +1241,7 @@ document.querySelectorAll('table').forEach(function(t){
     if(st&&st.back){backB.hidden=false;backB.querySelector('b').textContent=st.from;backB.title='Back to where you were in section '+st.from;
       backB.classList.remove('in');void backB.offsetWidth;backB.classList.add('in')}
     else backB.hidden=true;
+    syncPrev();
   }
   function go(id,push){
     var el=document.getElementById(id);if(!el)return;
@@ -1278,6 +1283,7 @@ document.querySelectorAll('table').forEach(function(t){
   try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(err){}
   if(location.hash)openFor(location.hash.slice(1));
   nextB.addEventListener('click',function(){if(nextB._t)nextB._t.scrollIntoView()});
+  prevB.addEventListener('click',function(){if(prevB._t)prevB._t.scrollIntoView()});
   topB.addEventListener('click',function(){scrollTo(0,0)});
   // long tables
   document.querySelectorAll('.showall').forEach(function(b){b.addEventListener('click',function(){
